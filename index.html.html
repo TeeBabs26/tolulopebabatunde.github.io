@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tolulope Babatunde — QA Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=JetBrains+Mono:wght@300;400;500;700&family=Fraunces:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+<style>
+/* ── RESET & ROOT ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --ink:      #07080d;
+  --deep:     #0c0e17;
+  --surface:  #111420;
+  --card:     #161924;
+  --border:   #1f2436;
+  --border2:  #2a2f45;
+  --teal:     #0ff5c0;
+  --teal2:    #00c896;
+  --amber:    #f5c842;
+  --rose:     #ff6b8a;
+  --sky:      #60b8ff;
+  --text:     #dde2f0;
+  --muted:    #6878a8;
+  --faint:    #3a4468;
+  --white:    #f0f4ff;
+}
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'Fraunces', Georgia, serif;
+  background: var(--ink);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+#cursor {
+  position: fixed; z-index: 9999;
+  width: 10px; height: 10px;
+  background: var(--teal);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: transform .1s, width .2s, height .2s, opacity .2s;
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  position: fixed; z-index: 9998;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(15,245,192,.35);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: transform .18s ease, width .25s, height .25s;
+}
+body:has(a:hover) #cursor { width:18px; height:18px; }
+body:has(a:hover) #cursor-ring { width:52px; height:52px; border-color: rgba(15,245,192,.6); }
+
+/* ── SCANLINE OVERLAY ── */
+body::before {
+  content:'';
+  position: fixed; inset:0; z-index:9000;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,.06) 2px,
+    rgba(0,0,0,.06) 4px
+  );
+  pointer-events: none;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background: var(--deep); }
+::-webkit-scrollbar-thumb { background: var(--teal2); border-radius:2px; }
+
+/* ── NOISE TEXTURE ── */
+body::after {
+  content:'';
+  position:fixed; inset:0; z-index: 8999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+  pointer-events:none;
+  opacity:.4;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; width:100%; z-index:500;
+  padding: .9rem 3rem;
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(7,8,13,.82);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid var(--border);
+}
+.nav-sig {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .78rem; font-weight:700;
+  color: var(--teal); letter-spacing:.12em;
+}
+.nav-sig span { color: var(--muted); font-weight:300; }
+.nav-links { display:flex; gap:2.4rem; }
+.nav-links a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .68rem; letter-spacing:.1em; text-transform:uppercase;
+  color: var(--muted); text-decoration:none;
+  transition: color .2s;
+  position: relative;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:-3px; left:0;
+  width:0; height:1px; background: var(--teal);
+  transition: width .25s;
+}
+.nav-links a:hover { color: var(--teal); }
+.nav-links a:hover::after { width:100%; }
+.nav-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .65rem; color: var(--muted);
+  display:flex; align-items:center; gap:.5rem;
+}
+.pulse {
+  width:7px; height:7px; border-radius:50%;
+  background: var(--teal);
+  animation: pulseAnim 2s ease-in-out infinite;
+}
+@keyframes pulseAnim {
+  0%,100% { box-shadow: 0 0 0 0 rgba(15,245,192,.6); }
+  50%      { box-shadow: 0 0 0 6px rgba(15,245,192,0); }
+}
+
+/* ── SECTION BASE ── */
+section { padding: 7rem 3rem; position:relative; }
+.container { max-width: 1140px; margin:0 auto; }
+.sec-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .65rem; letter-spacing: .18em; text-transform:uppercase;
+  color: var(--teal); margin-bottom:.75rem;
+  display:flex; align-items:center; gap:.6rem;
+}
+.sec-eyebrow::before { content:'//'; color: var(--faint); }
+h2.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight:900; line-height:1.08; letter-spacing:-.03em;
+  color: var(--white); margin-bottom: 3.5rem;
+}
+h2.sec-title em { font-style:italic; color: var(--teal); }
+
+/* ── HERO ── */
+#hero {
+  min-height:100vh;
+  display:flex; align-items:center;
+  padding: 10rem 3rem 5rem;
+  overflow:hidden;
+}
+.hero-bg {
+  position:absolute; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 65% 40%, rgba(15,245,192,.055) 0%, transparent 70%),
+    radial-gradient(ellipse 45% 35% at 20% 70%, rgba(96,184,255,.04) 0%, transparent 60%),
+    linear-gradient(180deg, var(--ink) 0%, var(--deep) 100%);
+}
+/* Animated grid */
+.hero-grid {
+  position:absolute; inset:0; z-index:0;
+  background-image:
+    linear-gradient(rgba(15,245,192,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,245,192,.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+  animation: gridDrift 40s linear infinite;
+  transform-origin:center;
+}
+@keyframes gridDrift {
+  0%   { transform: perspective(800px) rotateX(12deg) translateY(0); }
+  100% { transform: perspective(800px) rotateX(12deg) translateY(72px); }
+}
+/* Floating orbs */
+.orb {
+  position:absolute; border-radius:50%; filter:blur(80px);
+  pointer-events:none; z-index:0;
+}
+.orb1 { width:500px;height:500px; background:rgba(15,245,192,.06); top:-10%;right:-8%; animation:drift1 18s ease-in-out infinite; }
+.orb2 { width:380px;height:380px; background:rgba(96,184,255,.05); bottom:5%;left:-5%; animation:drift2 22s ease-in-out infinite; }
+@keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,40px)} }
+@keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,-30px)} }
+
+.hero-inner { position:relative; z-index:1; max-width:1140px; margin:0 auto; width:100%; }
+.hero-tag {
+  font-family:'JetBrains Mono', monospace;
+  font-size:.72rem; letter-spacing:.16em; text-transform:uppercase;
+  color: var(--teal);
+  display:inline-flex; align-items:center; gap:.7rem;
+  margin-bottom:2rem;
+  padding:.4rem 1rem;
+  border:1px solid rgba(15,245,192,.2);
+  border-radius:2px;
+  background: rgba(15,245,192,.04);
+}
+.hero-tag .dot-sm { width:5px;height:5px;border-radius:50%;background:var(--teal); animation:pulseAnim 1.8s infinite; }
+
+.hero-name {
+  font-family:'Playfair Display', serif;
+  font-size: clamp(3.2rem, 8vw, 7rem);
+  font-weight:900; line-height:.95; letter-spacing:-.04em;
+  color: var(--white);
+  margin-bottom:.4rem;
+}
+.hero-name .line2 {
+  display:block; color:transparent;
+  -webkit-text-stroke: 1.5px rgba(15,245,192,.5);
+}
+.hero-role {
+  font-family:'JetBrains Mono', monospace;
+  font-size: clamp(.85rem, 1.8vw, 1.1rem);
+  color: var(--muted); letter-spacing:.08em;
+  margin-bottom:2.5rem;
+  display:flex; align-items:center; gap:.75rem; flex-wrap:wrap;
+}
+.hero-role .sep { color: var(--faint); }
+.hero-role .highlight { color: var(--teal); }
+
+/* Typewriter bio */
+.hero-bio {
+  font-size: clamp(.95rem, 1.6vw, 1.15rem);
+  line-height:1.85; color:#8892b8;
+  max-width:580px; margin-bottom:3rem;
+  font-weight:300;
+}
+.hero-bio strong { color: var(--text); font-weight:400; }
+
+.hero-cta { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:4rem; }
+.btn {
+  font-family:'JetBrains Mono', monospace;
+  font-size:.72rem; letter-spacing:.1em; text-transform:uppercase;
+  padding:.85rem 2rem; border-radius:2px;
+  text-decoration:none; display:inline-flex; align-items:center; gap:.55rem;
+  transition: all .22s; cursor:none;
+}
+.btn-primary {
+  background: var(--teal); color: var(--ink); font-weight:700;
+  border:1px solid var(--teal);
+  box-shadow: 0 0 24px rgba(15,245,192,.18);
+}
+.btn-primary:hover { background:transparent; color:var(--teal); box-shadow:0 0 40px rgba(15,245,192,.25); }
+.btn-outline {
+  border:1px solid var(--border2); color:var(--muted);
+}
+.btn-outline:hover { border-color:var(--teal); color:var(--teal); }
+
+.hero-chips { display:flex; gap:.6rem; flex-wrap:wrap; }
+.chip {
+  font-family:'JetBrains Mono', monospace;
+  font-size:.62rem; letter-spacing:.08em;
+  padding:.3rem .75rem;
+  border:1px solid var(--border2);
+  border-radius:20px; color:var(--muted);
+  background: rgba(255,255,255,.02);
+  transition: border-color .2s, color .2s;
+}
+.chip:hover { border-color:var(--teal); color:var(--teal); }
+
+/* Hero scroll indicator */
+.hero-scroll {
+  position:absolute; bottom:2.5rem; left:3rem;
+  font-family:'JetBrains Mono', monospace;
+  font-size:.6rem; color:var(--faint); letter-spacing:.12em;
+  display:flex; flex-direction:column; align-items:center; gap:.5rem;
+  animation: scrollBob 2s ease-in-out infinite;
+}
+@keyframes scrollBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+.scroll-line { width:1px; height:40px; background:linear-gradient(var(--teal),transparent); }
+
+/* ── ABOUT ── */
+#about { background: var(--deep); }
+.about-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start; }
+.about-text { }
+.about-text p {
+  font-size:1rem; line-height:1.9; color:#8892b8;
+  margin-bottom:1.2rem; font-weight:300;
+}
+.about-text p strong { color:var(--text); font-weight:400; }
+.about-text p em { color:var(--teal); font-style:italic; }
+.about-callout {
+  margin-top:2rem;
+  padding:1.5rem 1.75rem;
+  background:rgba(15,245,192,.04);
+  border-left:2px solid var(--teal);
+  border-radius:0 4px 4px 0;
+}
+.about-callout p {
+  font-family:'Playfair Display',serif;
+  font-size:1.15rem; line-height:1.65;
+  font-style:italic; color:var(--text);
+  margin:0;
+}
+.about-stats { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+.astat {
+  background:var(--card); padding:1.75rem;
+  display:flex; flex-direction:column; gap:.3rem;
+  transition:background .2s;
+}
+.astat:hover { background:var(--surface); }
+.astat-num {
+  font-family:'Playfair Display',serif;
+  font-size:2.8rem; font-weight:900; line-height:1;
+  color:var(--teal);
+}
+.astat-num sup { font-size:1.2rem; vertical-align:top; margin-top:.4rem; display:inline-block; }
+.astat-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted);
+}
+.astat-sub { font-size:.8rem; color:var(--faint); margin-top:.15rem; }
+
+/* ── SKILLS ── */
+#skills { background:var(--ink); }
+.skills-layout { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+.skill-group {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:6px; overflow:hidden;
+  transition: border-color .2s, transform .2s;
+}
+.skill-group:hover { border-color:var(--border2); transform:translateY(-3px); }
+.sg-head {
+  padding:1.25rem 1.5rem;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:.75rem;
+}
+.sg-icon { font-size:1.1rem; }
+.sg-title {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--teal);
+}
+.sg-body { padding:1.25rem 1.5rem; display:flex; flex-direction:column; gap:.55rem; }
+.skill-item {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:.85rem; color:var(--text);
+}
+.skill-bar-wrap {
+  width:90px; height:3px; background:var(--border2); border-radius:2px; overflow:hidden;
+}
+.skill-bar {
+  height:100%; border-radius:2px; background:var(--teal);
+  transform-origin:left; animation: barIn 1.2s ease forwards;
+  transform: scaleX(0);
+}
+@keyframes barIn { to { transform:scaleX(1); } }
+
+/* Tool tags */
+.tools-row {
+  display:flex; flex-wrap:wrap; gap:.5rem;
+  padding:0 1.5rem 1.5rem;
+}
+.tool-tag {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem; letter-spacing:.06em;
+  padding:.28rem .7rem;
+  border:1px solid var(--border2);
+  border-radius:3px; color:var(--muted);
+  background:rgba(255,255,255,.018);
+  transition: all .15s;
+}
+.tool-tag:hover { border-color:var(--teal); color:var(--teal); background:rgba(15,245,192,.05); }
+.tool-tag.amber { border-color:rgba(245,200,66,.25); color:var(--amber); }
+.tool-tag.sky   { border-color:rgba(96,184,255,.25); color:var(--sky); }
+.tool-tag.rose  { border-color:rgba(255,107,138,.25); color:var(--rose); }
+
+/* ── PROJECTS ── */
+#projects { background:var(--deep); }
+.projects-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.proj-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:6px; overflow:hidden;
+  transition: border-color .25s, transform .25s, box-shadow .25s;
+  position:relative;
+}
+.proj-card:hover { border-color:rgba(15,245,192,.35); transform:translateY(-4px); box-shadow:0 20px 50px rgba(0,0,0,.4), 0 0 30px rgba(15,245,192,.06); }
+.proj-card.featured { grid-column:1/-1; display:grid; grid-template-columns:1fr 1.4fr; }
+.proj-accent {
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--teal);
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .35s ease;
+}
+.proj-card:hover .proj-accent { transform:scaleX(1); }
+.proj-meta {
+  padding:1.5rem; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.proj-type {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem; letter-spacing:.1em; text-transform:uppercase;
+  padding:.25rem .65rem; border-radius:3px;
+}
+.pt-api  { background:rgba(96,184,255,.1);   color:var(--sky);   border:1px solid rgba(96,184,255,.2); }
+.pt-func { background:rgba(15,245,192,.08);  color:var(--teal);  border:1px solid rgba(15,245,192,.2); }
+.pt-e2e  { background:rgba(245,200,66,.08);  color:var(--amber); border:1px solid rgba(245,200,66,.2); }
+.pt-bug  { background:rgba(255,107,138,.08); color:var(--rose);  border:1px solid rgba(255,107,138,.2); }
+.proj-status {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem; color:var(--muted);
+  display:flex; align-items:center; gap:.4rem;
+}
+.sdot { width:5px;height:5px;border-radius:50%; }
+.sdot-pass { background:var(--teal); box-shadow:0 0 5px var(--teal); }
+.sdot-open { background:var(--amber); box-shadow:0 0 5px var(--amber); }
+.proj-body { padding:1.5rem; }
+.proj-name {
+  font-family:'Playfair Display',serif;
+  font-size:1.15rem; font-weight:700; color:var(--white);
+  margin-bottom:.5rem; line-height:1.2;
+}
+.proj-desc { font-size:.85rem; line-height:1.7; color:var(--muted); margin-bottom:1.2rem; }
+.proj-nums {
+  display:flex; gap:1.5rem; margin-bottom:1.2rem; flex-wrap:wrap;
+}
+.pnum {
+  display:flex; flex-direction:column; gap:.15rem;
+}
+.pnum-val {
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.1rem; font-weight:700; color:var(--teal);
+}
+.pnum-key {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.58rem; letter-spacing:.08em; text-transform:uppercase; color:var(--faint);
+}
+.proj-tags { display:flex; gap:.4rem; flex-wrap:wrap; }
+.ptag {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem; padding:.2rem .55rem;
+  background:rgba(255,255,255,.03); border:1px solid var(--border2);
+  border-radius:2px; color:var(--muted);
+}
+/* Featured extra panel */
+.proj-visual {
+  background:var(--surface); border-left:1px solid var(--border);
+  padding:2rem; display:flex; flex-direction:column; justify-content:center; gap:1.2rem;
+}
+.code-block {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem; line-height:1.7;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:4px; padding:1.2rem;
+  color:#8892b8; overflow:hidden;
+}
+.code-block .kw  { color:var(--sky); }
+.code-block .str { color:var(--teal); }
+.code-block .fn  { color:var(--amber); }
+.code-block .cm  { color:var(--faint); }
+.code-block .ok  { color:var(--teal); font-weight:700; }
+.code-block .err { color:var(--rose); font-weight:700; }
+
+/* ── EXPERIENCE ── */
+#experience { background:var(--ink); }
+.exp-layout { display:grid; grid-template-columns:260px 1fr; gap:0; position:relative; }
+.exp-list { position:sticky; top:8rem; height:fit-content; }
+.exp-tab {
+  padding:1rem 1.5rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem; letter-spacing:.08em;
+  color:var(--muted); cursor:none;
+  border-left:2px solid var(--border);
+  transition: all .2s;
+}
+.exp-tab:hover { color:var(--text); border-color:var(--border2); }
+.exp-tab.active { color:var(--teal); border-color:var(--teal); background:rgba(15,245,192,.04); }
+.exp-tab .co { display:block; font-size:.62rem; color:var(--faint); margin-top:.2rem; }
+
+.exp-panels { padding-left:3rem; }
+.exp-panel { display:none; }
+.exp-panel.active { display:block; }
+.exp-panel-head { margin-bottom:1.75rem; }
+.exp-role {
+  font-family:'Playfair Display',serif;
+  font-size:1.6rem; font-weight:900; color:var(--white);
+  margin-bottom:.3rem;
+}
+.exp-where {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.72rem; color:var(--teal); letter-spacing:.06em;
+}
+.exp-where .when { color:var(--muted); margin-left:1rem; }
+.exp-desc {
+  font-size:.92rem; color:#8892b8; line-height:1.85;
+  margin-bottom:1.5rem; font-weight:300;
+}
+.exp-bullets { list-style:none; display:flex; flex-direction:column; gap:.75rem; }
+.exp-bullets li {
+  display:flex; gap:.9rem; font-size:.88rem; color:var(--text); line-height:1.65;
+}
+.exp-bullets li::before {
+  content:'▸'; color:var(--teal);
+  font-size:.7rem; margin-top:.28rem; flex-shrink:0;
+}
+.exp-tech {
+  display:flex; gap:.4rem; flex-wrap:wrap; margin-top:1.5rem;
+}
+.exp-tech span {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem; padding:.22rem .6rem;
+  border:1px solid var(--border2); border-radius:3px;
+  color:var(--muted); background:rgba(255,255,255,.02);
+}
+
+/* ── CERTIFICATIONS ── */
+#certifications { background:var(--deep); }
+.cert-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
+.cert-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:6px; padding:1.75rem;
+  position:relative; overflow:hidden;
+  transition: border-color .2s, transform .2s;
+}
+.cert-card:hover { border-color:rgba(15,245,192,.3); transform:translateY(-3px); }
+.cert-card::after {
+  content:''; position:absolute;
+  bottom:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, var(--teal), transparent);
+  opacity:0; transition: opacity .25s;
+}
+.cert-card:hover::after { opacity:1; }
+.cert-org {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--teal); margin-bottom:.75rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.cert-org::before { content:''; width:16px;height:1px;background:var(--teal); }
+.cert-name {
+  font-family:'Playfair Display',serif;
+  font-size:1rem; font-weight:700; color:var(--white);
+  line-height:1.35; margin-bottom:.6rem;
+}
+.cert-desc { font-size:.8rem; color:var(--muted); line-height:1.6; margin-bottom:1rem; }
+.cert-date {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem; color:var(--faint);
+  display:flex; align-items:center; gap:.4rem;
+}
+.cert-badge {
+  position:absolute; top:1.25rem; right:1.25rem;
+  width:32px; height:32px; border-radius:50%;
+  background:rgba(15,245,192,.08); border:1px solid rgba(15,245,192,.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.9rem;
+}
+
+/* ── CONTACT / FOOTER ── */
+#contact {
+  background:var(--ink);
+  padding:7rem 3rem 5rem;
+  text-align:center;
+  position:relative; overflow:hidden;
+}
+.contact-bg {
+  position:absolute; inset:0; z-index:0;
+  background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(15,245,192,.05) 0%, transparent 70%);
+}
+.contact-inner { position:relative; z-index:1; max-width:680px; margin:0 auto; }
+.contact-pre {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--teal); margin-bottom:1rem;
+}
+.contact-headline {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,5vw,3.5rem); font-weight:900;
+  color:var(--white); line-height:1.05; letter-spacing:-.03em;
+  margin-bottom:1.25rem;
+}
+.contact-headline em { font-style:italic; color:var(--teal); }
+.contact-sub {
+  font-size:.95rem; line-height:1.8; color:#8892b8;
+  margin-bottom:2.5rem; font-weight:300;
+}
+.contact-links {
+  display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;
+  margin-bottom:3rem;
+}
+.clink {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem; letter-spacing:.07em;
+  padding:.8rem 1.6rem;
+  border:1px solid var(--border2); border-radius:3px;
+  color:var(--muted); text-decoration:none;
+  transition:all .2s; cursor:none;
+  display:flex; align-items:center; gap:.5rem;
+}
+.clink:hover { border-color:var(--teal); color:var(--teal); background:rgba(15,245,192,.04); }
+.clink.primary {
+  background:var(--teal); color:var(--ink);
+  border-color:var(--teal); font-weight:700;
+  box-shadow:0 0 20px rgba(15,245,192,.2);
+}
+.clink.primary:hover { background:transparent; color:var(--teal); }
+
+footer {
+  padding:1.5rem 3rem;
+  border-top:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+  background:var(--ink);
+}
+.footer-sig {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem; color:var(--faint); letter-spacing:.06em;
+}
+.footer-sig span { color:var(--teal); }
+.footer-status {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem; color:var(--faint);
+  display:flex; align-items:center; gap:.45rem;
+}
+
+/* ── DIVIDER ── */
+.div-line {
+  height:1px; background:linear-gradient(90deg, transparent, var(--border2), transparent);
+  margin:0 3rem;
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity:0; transform:translateY(28px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:.1s; }
+.reveal-delay-2 { transition-delay:.2s; }
+.reveal-delay-3 { transition-delay:.3s; }
+.reveal-delay-4 { transition-delay:.4s; }
+
+/* ── PROGRESS BAR ── */
+#progress {
+  position:fixed; top:0; left:0; height:2px; z-index:9500;
+  background:var(--teal); width:0%;
+  transition:width .1s;
+  box-shadow:0 0 8px var(--teal);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width:900px) {
+  nav { padding:.9rem 1.5rem; }
+  .nav-links { display:none; }
+  section { padding:5rem 1.5rem; }
+  #hero { padding:8rem 1.5rem 4rem; }
+  .about-grid { grid-template-columns:1fr; gap:2.5rem; }
+  .skills-layout { grid-template-columns:1fr 1fr; }
+  .projects-grid { grid-template-columns:1fr; }
+  .proj-card.featured { grid-column:1; display:block; }
+  .proj-visual { display:none; }
+  .exp-layout { grid-template-columns:1fr; }
+  .exp-list { position:static; display:flex; gap:.5rem; overflow-x:auto; padding-bottom:.5rem; }
+  .exp-tab { border-left:none; border-bottom:2px solid var(--border); }
+  .exp-tab.active { border-bottom-color:var(--teal); }
+  .exp-panels { padding-left:0; padding-top:2rem; }
+  .cert-grid { grid-template-columns:1fr 1fr; }
+  .about-stats { grid-template-columns:1fr 1fr; }
+  footer { flex-direction:column; gap:.75rem; text-align:center; }
+}
+@media (max-width:600px) {
+  .hero-name { font-size:clamp(2.6rem,12vw,4rem); }
+  .skills-layout { grid-template-columns:1fr; }
+  .cert-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-sig">TB<span>_QA</span></div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#experience">Experience</a>
+    <a href="#certifications">Certs</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-status">
+    <div class="pulse"></div>
+    Open to opportunities
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="hero-inner">
+    <div class="hero-tag reveal">
+      <span class="dot-sm"></span>
+      QA Engineer &nbsp;·&nbsp; Fintech &nbsp;·&nbsp; Lagos, Nigeria
+    </div>
+
+    <h1 class="hero-name reveal reveal-delay-1">
+      Tolulope
+      <span class="line2">Babatunde</span>
+    </h1>
+
+    <div class="hero-role reveal reveal-delay-2">
+      <span class="highlight">Software QA Analyst</span>
+      <span class="sep">/</span>
+      <span>API Tester</span>
+      <span class="sep">/</span>
+      <span>Fintech QA</span>
+    </div>
+
+    <p class="hero-bio reveal reveal-delay-3">
+      I find what developers miss — <strong>before users do.</strong>
+      Detail-obsessed QA professional with hands-on production experience inside
+      WayaBank's live core banking platform. Fluent in <strong>REST APIs,
+      manual testing, regression, and UAT</strong> — across both web and mobile
+      surfaces. I bring <em>analytical rigour</em> and clear documentation
+      to every release cycle.
+    </p>
+
+    <div class="hero-cta reveal reveal-delay-4">
+      <a href="#projects" class="btn btn-primary">View My Work →</a>
+      <a href="mailto:babatundetolulope4@gmail.com" class="btn btn-outline">Hire Me</a>
+    </div>
+
+    <div class="hero-chips reveal reveal-delay-4">
+      <span class="chip">Mifos / Fineract CBA</span>
+      <span class="chip">Postman</span>
+      <span class="chip">Kong Gateway</span>
+      <span class="chip">Jira</span>
+      <span class="chip">Agile / Scrum</span>
+      <span class="chip">SQL</span>
+      <span class="chip">B2B Testing</span>
+      <span class="chip">UAT</span>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <div class="sec-eyebrow">About Me</div>
+        <h2 class="sec-title" style="font-size:clamp(1.8rem,3.5vw,2.5rem);margin-bottom:1.75rem;">
+          The QA Engineer<br><em>inside the machine</em>
+        </h2>
+        <p>
+          I'm Tee — a <strong>QA Analyst at WayaBank</strong> in Lagos, testing the core banking systems that real Nigerians use every day for payments, savings, and business finance. That's not a demo environment. That's production pressure, and I thrive in it.
+        </p>
+        <p>
+          My path into tech is unconventional: <strong>B.Tech in Estate Management</strong> from FUTA, then a deliberate pivot into software quality assurance through hands-on training, internships, and landing a real role at a fintech company. That journey gives me something most QA engineers don't have — I understand <em>business logic</em>, not just test scripts.
+        </p>
+        <p>
+          I've tested 30+ modules on the Mifos/Fineract CBA platform, validated REST APIs across WayaBank's Kong Gateway, and documented 100+ structured test cases. I catch edge cases others skip and write defect reports so clear that developers thank me for them.
+        </p>
+        <div class="about-callout">
+          <p>"Quality is never an accident — it's the result of intelligent effort. I bring that effort to every sprint, every release, every ticket."</p>
+        </div>
+      </div>
+
+      <div class="about-stats reveal reveal-delay-2">
+        <div class="astat">
+          <div class="astat-num">100<sup>+</sup></div>
+          <div class="astat-label">Test Cases Written</div>
+          <div class="astat-sub">Structured, documented, reproducible</div>
+        </div>
+        <div class="astat">
+          <div class="astat-num">30<sup>+</sup></div>
+          <div class="astat-label">Modules Tested</div>
+          <div class="astat-sub">On a live fintech platform</div>
+        </div>
+        <div class="astat">
+          <div class="astat-num">3</div>
+          <div class="astat-label">Product Suites</div>
+          <div class="astat-sub">CBA, B2B Portal, APIs</div>
+        </div>
+        <div class="astat">
+          <div class="astat-num">7<sup>+</sup></div>
+          <div class="astat-label">API Collections</div>
+          <div class="astat-sub">Postman + Kong Gateway</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ── SKILLS ── -->
+<section id="skills">
+  <div class="container">
+    <div class="sec-eyebrow reveal">Skills & Tools</div>
+    <h2 class="sec-title reveal">What I bring<br><em>to the table</em></h2>
+
+    <div class="skills-layout">
+
+      <div class="skill-group reveal">
+        <div class="sg-head">
+          <span class="sg-icon">🧪</span>
+          <span class="sg-title">Testing Types</span>
+        </div>
+        <div class="sg-body">
+          <div class="skill-item">Functional Testing <div class="skill-bar-wrap"><div class="skill-bar" style="width:95%;animation-delay:.1s"></div></div></div>
+          <div class="skill-item">Regression Testing <div class="skill-bar-wrap"><div class="skill-bar" style="width:92%;animation-delay:.2s"></div></div></div>
+          <div class="skill-item">UAT <div class="skill-bar-wrap"><div class="skill-bar" style="width:90%;animation-delay:.3s"></div></div></div>
+          <div class="skill-item">Black Box Testing <div class="skill-bar-wrap"><div class="skill-bar" style="width:93%;animation-delay:.35s"></div></div></div>
+          <div class="skill-item">Exploratory Testing <div class="skill-bar-wrap"><div class="skill-bar" style="width:88%;animation-delay:.4s"></div></div></div>
+          <div class="skill-item">Smoke / Sanity <div class="skill-bar-wrap"><div class="skill-bar" style="width:90%;animation-delay:.45s"></div></div></div>
+        </div>
+      </div>
+
+      <div class="skill-group reveal reveal-delay-1">
+        <div class="sg-head">
+          <span class="sg-icon">🔌</span>
+          <span class="sg-title">API & Backend</span>
+        </div>
+        <div class="sg-body">
+          <div class="skill-item">REST API Testing <div class="skill-bar-wrap"><div class="skill-bar" style="width:90%;animation-delay:.1s"></div></div></div>
+          <div class="skill-item">Postman <div class="skill-bar-wrap"><div class="skill-bar" style="width:92%;animation-delay:.2s"></div></div></div>
+          <div class="skill-item">Kong Gateway <div class="skill-bar-wrap"><div class="skill-bar" style="width:85%;animation-delay:.3s"></div></div></div>
+          <div class="skill-item">JSON Payloads <div class="skill-bar-wrap"><div class="skill-bar" style="width:90%;animation-delay:.35s"></div></div></div>
+          <div class="skill-item">Auth Flows <div class="skill-bar-wrap"><div class="skill-bar" style="width:88%;animation-delay:.4s"></div></div></div>
+          <div class="skill-item">SQL Validation <div class="skill-bar-wrap"><div class="skill-bar" style="width:78%;animation-delay:.45s"></div></div></div>
+        </div>
+      </div>
+
+      <div class="skill-group reveal reveal-delay-2">
+        <div class="sg-head">
+          <span class="sg-icon">🏦</span>
+          <span class="sg-title">Fintech Domain</span>
+        </div>
+        <div class="sg-body">
+          <div class="skill-item">Mifos / Fineract CBA <div class="skill-bar-wrap"><div class="skill-bar" style="width:94%;animation-delay:.1s"></div></div></div>
+          <div class="skill-item">B2B Portal Testing <div class="skill-bar-wrap"><div class="skill-bar" style="width:90%;animation-delay:.2s"></div></div></div>
+          <div class="skill-item">Virtual Accounts <div class="skill-bar-wrap"><div class="skill-bar" style="width:88%;animation-delay:.3s"></div></div></div>
+          <div class="skill-item">Payout Flows <div class="skill-bar-wrap"><div class="skill-bar" style="width:86%;animation-delay:.35s"></div></div></div>
+          <div class="skill-item">Core Banking Logic <div class="skill-bar-wrap"><div class="skill-bar" style="width:85%;animation-delay:.4s"></div></div></div>
+          <div class="skill-item">POS / Transactions <div class="skill-bar-wrap"><div class="skill-bar" style="width:82%;animation-delay:.45s"></div></div></div>
+        </div>
+      </div>
+
+      <div class="skill-group reveal">
+        <div class="sg-head">
+          <span class="sg-icon">🛠️</span>
+          <span class="sg-title">Tools & Process</span>
+        </div>
+        <div class="tools-row">
+          <span class="tool-tag sky">Jira</span>
+          <span class="tool-tag sky">Postman</span>
+          <span class="tool-tag">SQL</span>
+          <span class="tool-tag">SDLC / STLC</span>
+          <span class="tool-tag amber">Agile / Scrum</span>
+          <span class="tool-tag">Test Plans</span>
+          <span class="tool-tag amber">Excel / Sheets</span>
+          <span class="tool-tag">Defect Tracking</span>
+          <span class="tool-tag rose">Bug Reports</span>
+          <span class="tool-tag">Sprint Planning</span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal reveal-delay-1">
+        <div class="sg-head">
+          <span class="sg-icon">📊</span>
+          <span class="sg-title">Data & Analytics</span>
+        </div>
+        <div class="tools-row">
+          <span class="tool-tag sky">Python</span>
+          <span class="tool-tag sky">pandas</span>
+          <span class="tool-tag">NumPy</span>
+          <span class="tool-tag amber">Power BI</span>
+          <span class="tool-tag amber">Tableau</span>
+          <span class="tool-tag">SQL</span>
+          <span class="tool-tag">Google Sheets</span>
+          <span class="tool-tag">Data Visualization</span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal reveal-delay-2">
+        <div class="sg-head">
+          <span class="sg-icon">🤝</span>
+          <span class="sg-title">Soft Skills</span>
+        </div>
+        <div class="tools-row">
+          <span class="tool-tag">Attention to Detail</span>
+          <span class="tool-tag rose">Analytical Thinking</span>
+          <span class="tool-tag">Cross-functional Collab</span>
+          <span class="tool-tag">Communication</span>
+          <span class="tool-tag rose">Problem Solving</span>
+          <span class="tool-tag">Documentation</span>
+          <span class="tool-tag">Proactive Flagging</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ── PROJECTS ── -->
+<section id="projects">
+  <div class="container">
+    <div class="sec-eyebrow reveal">Projects</div>
+    <h2 class="sec-title reveal">Real work.<br><em>Real stakes.</em></h2>
+
+    <div class="projects-grid">
+
+      <!-- FEATURED -->
+      <div class="proj-card featured reveal">
+        <div class="proj-accent"></div>
+        <div>
+          <div class="proj-meta">
+            <span class="proj-type pt-e2e">E2E · Core Banking</span>
+            <div class="proj-status"><span class="sdot sdot-pass"></span> Ongoing</div>
+          </div>
+          <div class="proj-body">
+            <div class="proj-name">Mifos / Fineract CBA — Full Platform Testing</div>
+            <div class="proj-desc">
+              Comprehensive end-to-end testing of WayaBank's core banking platform running on Mifos/Fineract.
+              Covered 9+ mission-critical modules from admin management to loan lifecycle to GL accounting
+              — all on a live staging environment that mirrors production.
+            </div>
+            <div class="proj-nums">
+              <div class="pnum"><div class="pnum-val">100+</div><div class="pnum-key">Test Cases</div></div>
+              <div class="pnum"><div class="pnum-val">9+</div><div class="pnum-key">Modules</div></div>
+              <div class="pnum"><div class="pnum-val">30+</div><div class="pnum-key">Features</div></div>
+              <div class="pnum"><div class="pnum-val">Live</div><div class="pnum-key">Environment</div></div>
+            </div>
+            <div class="proj-tags">
+              <span class="ptag">Admin Mgmt</span><span class="ptag">Customer Lifecycle</span>
+              <span class="ptag">Loan Mgmt</span><span class="ptag">GL Accounts</span>
+              <span class="ptag">POS</span><span class="ptag">B2B Products</span>
+              <span class="ptag">Mifos Frontend</span><span class="ptag">Mifos API</span>
+            </div>
+          </div>
+        </div>
+        <div class="proj-visual">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;">// Sample test result</div>
+          <div class="code-block">
+<span class="cm">// TC-001 — Login validation</span>
+<span class="kw">POST</span> <span class="str">/v1/cba/waya/auth/login</span>
+→ Status: <span class="ok">200 OK</span> · 1.22s
+
+<span class="cm">// TC-006 — Customer update</span>
+<span class="kw">PUT</span> <span class="str">/v1/cba/waya/customers/{id}</span>
+→ Status: <span class="ok">200 OK</span> · 560ms
+  changes: { mobileNo: <span class="str">"updated"</span> }
+
+<span class="cm">// TC-008 — Close customer</span>
+<span class="kw">POST</span> <span class="str">/customers/{id}?command=close</span>
+→ Status: <span class="err">404 Not Found</span>
+  <span class="err">🐛 BUG LOGGED:</span> closureReasonId
+     code value does not exist
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:.5rem;">
+            <span style="color:var(--teal)">■</span> PASS &nbsp;&nbsp;
+            <span style="color:var(--rose)">■</span> FAIL &nbsp;&nbsp;
+            <span style="color:var(--amber)">■</span> PENDING
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal">
+        <div class="proj-accent"></div>
+        <div class="proj-meta">
+          <span class="proj-type pt-api">API Testing</span>
+          <div class="proj-status"><span class="sdot sdot-pass"></span> Complete</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">B2B Virtual Accounts API</div>
+          <div class="proj-desc">Full API test suite for WayaBank's B2B Virtual Accounts system via Postman + Kong Gateway. Covered auth token flows, static VA creation, duplicate detection, transaction limit validation, and unauthenticated request handling.</div>
+          <div class="proj-nums">
+            <div class="pnum"><div class="pnum-val">39</div><div class="pnum-key">Test Cases</div></div>
+            <div class="pnum"><div class="pnum-val">8+</div><div class="pnum-key">Endpoints</div></div>
+          </div>
+          <div class="proj-tags">
+            <span class="ptag">POST /auth/merchant/token</span>
+            <span class="ptag">POST /virtual-accounts/static</span>
+            <span class="ptag">Auth Flows</span><span class="ptag">Negative Tests</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal reveal-delay-1">
+        <div class="proj-accent"></div>
+        <div class="proj-meta">
+          <span class="proj-type pt-api">API + Functional</span>
+          <div class="proj-status"><span class="sdot sdot-pass"></span> Complete</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">B2B Payouts — Staging</div>
+          <div class="proj-desc">End-to-end payout flow validation across Admin Web and Customer Web portals, plus API-level testing for bank listing, transfer initiation, and payout status. Covered 47 test cases across both surfaces.</div>
+          <div class="proj-nums">
+            <div class="pnum"><div class="pnum-val">47</div><div class="pnum-key">Test Cases</div></div>
+            <div class="pnum"><div class="pnum-val">2</div><div class="pnum-key">Portals</div></div>
+          </div>
+          <div class="proj-tags">
+            <span class="ptag">Admin Web</span><span class="ptag">Customer Web</span>
+            <span class="ptag">GET /banks</span><span class="ptag">Staging Env</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal">
+        <div class="proj-accent"></div>
+        <div class="proj-meta">
+          <span class="proj-type pt-func">Functional</span>
+          <div class="proj-status"><span class="sdot sdot-pass"></span> Complete</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">Dispute Resolution Portal</div>
+          <div class="proj-desc">Full functional test suite for an admin dispute management portal — covering login, filter/search, CSV export, dispute detail views, resolution actions, and auto-status escalation rules. Identified a critical regression in the search functionality.</div>
+          <div class="proj-nums">
+            <div class="pnum"><div class="pnum-val">26</div><div class="pnum-key">Test Cases</div></div>
+            <div class="pnum"><div class="pnum-val">~90%</div><div class="pnum-key">Pass Rate</div></div>
+          </div>
+          <div class="proj-tags">
+            <span class="ptag">Filter Testing</span><span class="ptag">CSV Export</span>
+            <span class="ptag">Auto-Status Logic</span><span class="ptag">🐛 Search Bug Found</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal reveal-delay-1">
+        <div class="proj-accent"></div>
+        <div class="proj-meta">
+          <span class="proj-type pt-bug">Defect Tracking</span>
+          <div class="proj-status"><span class="sdot sdot-open"></span> Active</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-name">B2B Open Items Bug Tracker</div>
+          <div class="proj-desc">Structured defect tracker for WayaBank's B2B platform. 25+ bugs logged with severity classification (HIGH/MED/LOW), full steps to reproduce, expected vs actual behaviour, and escalation path for high-priority issues.</div>
+          <div class="proj-nums">
+            <div class="pnum"><div class="pnum-val">25+</div><div class="pnum-key">Bugs Logged</div></div>
+            <div class="pnum"><div class="pnum-val">7</div><div class="pnum-key">High Priority</div></div>
+          </div>
+          <div class="proj-tags">
+            <span class="ptag">HIGH Severity</span><span class="ptag">Functional Bugs</span>
+            <span class="ptag">Validation Bugs</span><span class="ptag">Jira</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ── EXPERIENCE ── -->
+<section id="experience">
+  <div class="container">
+    <div class="sec-eyebrow reveal">Experience</div>
+    <h2 class="sec-title reveal">Where I've<br><em>been tested</em></h2>
+
+    <div class="exp-layout">
+      <div class="exp-list reveal">
+        <div class="exp-tab active" onclick="showExp('wayabank',this)">
+          WayaBank
+          <span class="co">QA Analyst · 2025–Present</span>
+        </div>
+        <div class="exp-tab" onclick="showExp('hng',this)">
+          HNG Tech
+          <span class="co">Data Analyst Intern · 2025</span>
+        </div>
+        <div class="exp-tab" onclick="showExp('deloitte',this)">
+          Deloitte Australia
+          <span class="co">Analytics Simulation · 2025</span>
+        </div>
+        <div class="exp-tab" onclick="showExp('hertechtrail',this)">
+          HerTechTrail
+          <span class="co">Data Trainee · 2025</span>
+        </div>
+      </div>
+
+      <div class="exp-panels reveal reveal-delay-2">
+
+        <div class="exp-panel active" id="exp-wayabank">
+          <div class="exp-panel-head">
+            <div class="exp-role">QA Analyst</div>
+            <div class="exp-where">WayaBank <span class="when">Nov 2025 – Present · Lagos, Nigeria</span></div>
+          </div>
+          <p class="exp-desc">Full-cycle QA on WayaBank's core banking platform — from requirements review to test execution to release sign-off. Working directly on the Mifos/Fineract CBA, B2B merchant products, and API layer via Kong Gateway.</p>
+          <ul class="exp-bullets">
+            <li>Designed and executed 100+ structured test cases across Admin Back-Office, Customer Management, GL Accounts, Dashboard, and POS modules of the Mifos/Fineract core banking platform</li>
+            <li>Performed functional, regression, usability, and black box testing across 30+ modules, documenting defects with full reproducibility evidence in Jira</li>
+            <li>Validated REST API responses and database outputs using Postman and SQL queries, ensuring data integrity across banking transactions</li>
+            <li>Collaborated daily with developers in Agile/Scrum ceremonies — standups, sprint planning, backlog grooming — raising blockers promptly</li>
+            <li>Prepared QA review briefs and management-facing test summary reports communicating defect status, test coverage, and release recommendations</li>
+            <li>Contributed to ongoing improvement of QA processes, test documentation standards, and defect management workflows</li>
+          </ul>
+          <div class="exp-tech">
+            <span>Postman</span><span>Kong Gateway</span><span>Jira</span>
+            <span>SQL</span><span>Mifos/Fineract</span><span>Excel</span>
+            <span>Agile/Scrum</span><span>REST APIs</span>
+          </div>
+        </div>
+
+        <div class="exp-panel" id="exp-hng">
+          <div class="exp-panel-head">
+            <div class="exp-role">Data Analyst Intern</div>
+            <div class="exp-where">HNG Tech <span class="when">Jan 2025 – Mar 2025 · Remote</span></div>
+          </div>
+          <p class="exp-desc">Competitive remote internship focused on data analysis, cross-functional team collaboration, and communicating analytical findings to non-technical stakeholders.</p>
+          <ul class="exp-bullets">
+            <li>Cleaned, analyzed, and visualized large datasets using SQL, Python (pandas), and Excel to generate actionable business insights</li>
+            <li>Built interactive Power BI dashboards and reports to communicate findings clearly to non-technical stakeholders</li>
+            <li>Collaborated with cross-functional teams across multiple data projects in a fast-paced, deadline-driven environment</li>
+          </ul>
+          <div class="exp-tech">
+            <span>SQL</span><span>Python</span><span>pandas</span>
+            <span>Power BI</span><span>Excel</span><span>Data Analysis</span>
+          </div>
+        </div>
+
+        <div class="exp-panel" id="exp-deloitte">
+          <div class="exp-panel-head">
+            <div class="exp-role">Data Analytics Job Simulation</div>
+            <div class="exp-where">Deloitte Australia <span class="when">Feb – Mar 2025 · Remote</span></div>
+          </div>
+          <p class="exp-desc">Practical simulation covering data analytics and forensic investigation methodologies used in real consulting engagements.</p>
+          <ul class="exp-bullets">
+            <li>Completed a forensic investigation simulation — analyzed classified datasets and drew business conclusions</li>
+            <li>Produced an analytical Tableau dashboard communicating findings across multiple data dimensions</li>
+            <li>Applied structured analytical frameworks to identify anomalies and patterns in financial data</li>
+          </ul>
+          <div class="exp-tech">
+            <span>Tableau</span><span>Data Analytics</span>
+            <span>Forensic Investigation</span><span>Business Intelligence</span>
+          </div>
+        </div>
+
+        <div class="exp-panel" id="exp-hertechtrail">
+          <div class="exp-panel-head">
+            <div class="exp-role">Data Analytics Trainee</div>
+            <div class="exp-where">HerTechTrail <span class="when">Apr 2025 · Remote</span></div>
+          </div>
+          <p class="exp-desc">Structured training programme focused on exploratory data analysis and communicating data-driven insights to non-technical audiences.</p>
+          <ul class="exp-bullets">
+            <li>Trained in Exploratory Data Analysis using SQL, Excel, and Python (pandas, NumPy)</li>
+            <li>Applied statistical techniques to identify patterns and trends in datasets</li>
+            <li>Communicated insights clearly to non-technical audiences through data storytelling</li>
+          </ul>
+          <div class="exp-tech">
+            <span>SQL</span><span>Excel</span><span>Python</span>
+            <span>pandas</span><span>NumPy</span><span>Statistical Analysis</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ── CERTIFICATIONS ── -->
+<section id="certifications">
+  <div class="container">
+    <div class="sec-eyebrow reveal">Credentials</div>
+    <h2 class="sec-title reveal">Education &<br><em>Certifications</em></h2>
+
+    <div class="cert-grid">
+
+      <div class="cert-card reveal">
+        <div class="cert-badge">🏦</div>
+        <div class="cert-org">WayaBank</div>
+        <div class="cert-name">QA Analyst — Live Production Experience</div>
+        <div class="cert-desc">Full-time QA role on a live fintech core banking platform. Mifos/Fineract CBA, B2B products, Kong Gateway API testing.</div>
+        <div class="cert-date">📅 Nov 2025 – Present</div>
+      </div>
+
+      <div class="cert-card reveal reveal-delay-1">
+        <div class="cert-badge">🎓</div>
+        <div class="cert-org">Federal University of Technology, Akure</div>
+        <div class="cert-name">B.Tech — Estate Management</div>
+        <div class="cert-desc">Bachelor of Technology from FUTA — one of Nigeria's premier technology universities. Graduated 2024, NYSC completed.</div>
+        <div class="cert-date">📅 2018 – 2024</div>
+      </div>
+
+      <div class="cert-card reveal reveal-delay-2">
+        <div class="cert-badge">📊</div>
+        <div class="cert-org">Deloitte Australia</div>
+        <div class="cert-name">Data Analytics & Forensic Investigation Simulation</div>
+        <div class="cert-desc">Practical job simulation covering real-world consulting data analytics methodology and forensic data investigation.</div>
+        <div class="cert-date">📅 Feb – Mar 2025</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-badge">💻</div>
+        <div class="cert-org">HNG Tech</div>
+        <div class="cert-name">Data Analyst Internship</div>
+        <div class="cert-desc">Competitive remote internship. SQL, Python, Power BI, data analysis — working on real datasets in a fast-paced team environment.</div>
+        <div class="cert-date">📅 Jan – Mar 2025</div>
+      </div>
+
+      <div class="cert-card reveal reveal-delay-1">
+        <div class="cert-badge">👩‍💻</div>
+        <div class="cert-org">HerTechTrail</div>
+        <div class="cert-name">Data Analytics Training Programme</div>
+        <div class="cert-desc">SQL, Python (pandas, NumPy), Excel, and statistical analysis. Focus on exploratory data analysis and insight communication.</div>
+        <div class="cert-date">📅 Apr 2025</div>
+      </div>
+
+      <div class="cert-card reveal reveal-delay-2" style="border-color:rgba(15,245,192,.2);background:rgba(15,245,192,.03);">
+        <div class="cert-badge">✅</div>
+        <div class="cert-org">NYSC — Nigeria</div>
+        <div class="cert-name">National Youth Service Corps — Completed</div>
+        <div class="cert-desc">Successfully completed mandatory NYSC programme. Eligible for all roles requiring NYSC completion.</div>
+        <div class="cert-date" style="color:var(--teal);">✓ Completed</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="contact-bg"></div>
+  <div class="contact-inner">
+    <div class="contact-pre reveal">Available for new opportunities</div>
+    <h2 class="contact-headline reveal">Let's build<br><em>something great</em></h2>
+    <p class="contact-sub reveal">
+      I'm actively looking for QA Engineer / QA Analyst roles — whether that's fintech, SaaS, product companies, or startups. I bring real production experience, thorough documentation, and a genuine obsession with quality.
+    </p>
+    <div class="contact-links reveal">
+      <a class="clink primary" href="mailto:babatundetolulope4@gmail.com">✉ Email Me</a>
+      <a class="clink" href="https://linkedin.com/in/tolulopebabatunde" target="_blank">💼 LinkedIn</a>
+      <a class="clink" href="tel:+2347058563497">📞 +234 705 856 3497</a>
+    </div>
+    <div class="hero-chips reveal" style="justify-content:center;">
+      <span class="chip">Open to Remote</span>
+      <span class="chip">Open to Hybrid</span>
+      <span class="chip">Lagos-based</span>
+      <span class="chip">NYSC Complete</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-sig">© 2026 <span>Tolulope Babatunde</span> — QA Engineer</div>
+  <div class="footer-status">
+    <div class="pulse"></div>
+    Available for hire
+  </div>
+</footer>
+
+<script>
+/* ── Custom cursor ── */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function animRing(){ rx+=(mx-rx)*.14; ry+=(my-ry)*.14; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+
+/* ── Progress bar ── */
+window.addEventListener('scroll',()=>{
+  const p=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('progress').style.width=p+'%';
+});
+
+/* ── Scroll reveal ── */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+},{ threshold:.12 });
+revealEls.forEach(el=>io.observe(el));
+
+/* ── Skill bars trigger on scroll ── */
+const barObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.skill-bar').forEach(b=>{ b.style.width=b.style.width; });
+    }
+  });
+},{ threshold:.3 });
+document.querySelectorAll('.skill-group').forEach(g=>barObs.observe(g));
+
+/* ── Experience tabs ── */
+function showExp(id, btn){
+  document.querySelectorAll('.exp-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.exp-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('exp-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ── Typewriter for hero bio (subtle cursor blink on load) ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    setTimeout(()=>el.classList.add('visible'), 200 + i*80);
+  });
+});
+</script>
+</body>
+</html>
